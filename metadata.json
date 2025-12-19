@@ -1,0 +1,7 @@
+{
+  "name": "Santali Cinematic",
+  "description": "A high-end Santali OTT streaming platform with a cinematic user interface and a robust admin management panel, featuring AI-powered content metadata generation.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
