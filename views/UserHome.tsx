@@ -121,7 +121,7 @@ const UserHome: React.FC<UserHomeProps> = ({ content, watchlistIds, searchQuery,
           <div className="bg-gradient-to-r from-red-600 to-red-900 rounded-2xl p-8 lg:p-12 flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl">
             <div className="max-w-xl">
               <h3 className="text-3xl font-black mb-4">Unlimited Entertainment await.</h3>
-              <p className="text-white/80 font-medium">Upgrade your experience to StreamX Ultra for exclusive originals, early access, and zero ads.</p>
+              <p className="text-white/80 font-medium">Upgrade your experience to Santali Cinematic Premium for exclusive originals, early access, and zero ads.</p>
             </div>
             <button className="bg-white text-red-600 px-10 py-4 rounded-full font-black hover:bg-gray-100 transition shadow-xl whitespace-nowrap">
               UPGRADE NOW

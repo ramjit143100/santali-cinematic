@@ -25,7 +25,19 @@ export const generateContentMetadata = async (title: string, type: 'movie' | 'se
       }
     });
 
-    return JSON.parse(response.text);
+    const text = response.text;
+    if (text) {
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        console.error("Gemini Error: Failed to parse JSON response.", e);
+        console.error("Received text:", text);
+        return null;
+      }
+    }
+    console.error("Gemini Error: Response text was empty or undefined.");
+    return null;
+    
   } catch (error) {
     console.error("Gemini Error:", error);
     return null;
