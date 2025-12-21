@@ -8,28 +8,32 @@ interface UserHomeProps {
   content: Content[];
   watchlistIds: string[];
   searchQuery: string;
+  searchResults: Content[] | null;
+  isSearching: boolean;
   onSelect: (item: Content) => void;
   onPlay: (item: Content) => void;
   onToggleWatchlist: (id: string) => void;
 }
 
-const UserHome: React.FC<UserHomeProps> = ({ content, watchlistIds, searchQuery, onSelect, onPlay, onToggleWatchlist }) => {
-  const filteredContent = content.filter(item => 
-    item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.category.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  if (searchQuery) {
+const UserHome: React.FC<UserHomeProps> = ({ content, watchlistIds, searchQuery, searchResults, isSearching, onSelect, onPlay, onToggleWatchlist }) => {
+  
+  if (searchResults !== null) {
     return (
       <div className="pt-28 px-6 lg:px-12 pb-20 animate-in fade-in duration-500">
         <div className="mb-10">
-          <h2 className="text-zinc-500 text-sm font-black uppercase tracking-widest mb-2">Search Results for:</h2>
+          <h2 className="text-zinc-500 text-sm font-black uppercase tracking-widest mb-2">AI-powered results for:</h2>
           <h1 className="text-3xl font-black tracking-tight">{searchQuery}</h1>
         </div>
         
-        {filteredContent.length > 0 ? (
+        {isSearching ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-            {filteredContent.map((item) => (
+            {Array.from({ length: 10 }).map((_, i) => (
+              <div key={i} className="aspect-video rounded-lg bg-zinc-900 animate-pulse" />
+            ))}
+          </div>
+        ) : searchResults.length > 0 ? (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+            {searchResults.map((item) => (
               <div 
                 key={item.id}
                 onClick={() => onSelect(item)}
@@ -52,10 +56,10 @@ const UserHome: React.FC<UserHomeProps> = ({ content, watchlistIds, searchQuery,
         ) : (
           <div className="flex flex-col items-center justify-center py-32 text-center">
             <div className="w-20 h-20 bg-zinc-900 rounded-full flex items-center justify-center mb-6 border border-zinc-800">
-              <span className="text-4xl">🍿</span>
+              <span className="text-4xl">🤔</span>
             </div>
             <h3 className="text-xl font-bold mb-2">No matches found</h3>
-            <p className="text-zinc-500 max-w-sm">We couldn't find any results for "{searchQuery}". Try searching for another movie or genre.</p>
+            <p className="text-zinc-500 max-w-sm">Our AI couldn't find any results for "{searchQuery}". Try searching for another movie, genre, or theme.</p>
           </div>
         )}
       </div>

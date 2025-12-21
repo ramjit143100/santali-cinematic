@@ -9,6 +9,7 @@ import Profile from './views/Profile';
 import VideoPlayer from './components/VideoPlayer';
 import { INITIAL_CONTENT, INITIAL_USERS } from './constants';
 import { Content, User } from './types';
+import { performAiSearch } from './services/geminiService';
 
 const App: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -19,6 +20,10 @@ const App: React.FC = () => {
   const [users, setUsers] = useState<User[]>(INITIAL_USERS);
   const [selectedContent, setSelectedContent] = useState<Content | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+
+  // AI Search State
+  const [searchResults, setSearchResults] = useState<Content[] | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -105,6 +110,7 @@ const App: React.FC = () => {
     setCurrentUser(null);
     setCurrentView('home');
     setSearchQuery('');
+    setSearchResults(null);
     setSelectedContent(null);
     setIsPlaying(false);
   };
@@ -179,6 +185,35 @@ const App: React.FC = () => {
     setContent(prev => prev.filter(c => c.id !== id));
     setWatchlist(prev => prev.filter(wid => wid !== id));
   };
+  
+  const handleSearchQueryChange = (query: string) => {
+    setSearchQuery(query);
+    if (query.trim() === '') {
+      setSearchResults(null);
+    }
+  };
+  
+  const handleSearchSubmit = async () => {
+    if (!searchQuery.trim()) {
+      setSearchResults(null);
+      return;
+    }
+    setIsSearching(true);
+    setSearchResults([]); // Set to empty array to trigger search view with loader
+    
+    const contentForSearch = content.map(({ id, title, description, category }) => ({ id, title, description, category }));
+    const resultIds = await performAiSearch(searchQuery, contentForSearch);
+    
+    if (resultIds) {
+      const contentMap = new Map(content.map(item => [item.id, item]));
+      const results = resultIds.map(id => contentMap.get(id)).filter(Boolean) as Content[];
+      setSearchResults(results);
+    } else {
+      setSearchResults([]); // Handle error case from service by showing no results
+    }
+    
+    setIsSearching(false);
+  };
 
   if (currentView === 'auth' && !currentUser) {
     return (
@@ -197,7 +232,9 @@ const App: React.FC = () => {
       <Navbar 
         onNavigate={handleNavigate} 
         searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        onSearchChange={handleSearchQueryChange}
+        onSearchSubmit={handleSearchSubmit}
+        isSearching={isSearching}
         currentUser={currentUser}
       />
 
@@ -207,6 +244,8 @@ const App: React.FC = () => {
             content={content} 
             watchlistIds={watchlist}
             searchQuery={searchQuery}
+            searchResults={searchResults}
+            isSearching={isSearching}
             onSelect={setSelectedContent} 
             onPlay={(item) => { setSelectedContent(item); setIsPlaying(true); }}
             onToggleWatchlist={handleToggleWatchlist}

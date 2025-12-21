@@ -1,12 +1,14 @@
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, Bell, User, X, Film, Shield, Zap, CheckCircle2, Trash2, LogIn } from 'lucide-react';
+import { Search, Bell, User, X, Film, Shield, Zap, CheckCircle2, Trash2, LogIn, Loader2 } from 'lucide-react';
 import { User as UserType } from '../types';
 
 interface NavbarProps {
   onNavigate: (view: 'home' | 'admin' | 'subscription' | 'profile' | 'auth') => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
+  onSearchSubmit: () => void;
+  isSearching: boolean;
   currentUser: UserType | null;
 }
 
@@ -19,7 +21,7 @@ interface Notification {
   isRead: boolean;
 }
 
-const Navbar: React.FC<NavbarProps> = ({ onNavigate, searchQuery, onSearchChange, currentUser }) => {
+const Navbar: React.FC<NavbarProps> = ({ onNavigate, searchQuery, onSearchChange, onSearchSubmit, isSearching, currentUser }) => {
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([
@@ -83,11 +85,15 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, searchQuery, onSearchChange
       <div className="flex items-center gap-6">
         <div className="flex items-center gap-4 text-gray-300">
           <div className={`flex items-center bg-black/40 border transition-all duration-300 rounded-full px-4 py-1.5 ${isSearchFocused || searchQuery ? 'w-48 lg:w-72 border-zinc-500 bg-zinc-900/50' : 'w-10 border-transparent'}`}>
-            <Search 
-              size={20} 
-              className={`cursor-pointer min-w-[20px] ${searchQuery ? 'text-white' : 'text-zinc-500'}`} 
-              onClick={() => setIsSearchFocused(true)}
-            />
+            {isSearching ? (
+              <Loader2 size={20} className="text-zinc-500 animate-spin min-w-[20px]" />
+            ) : (
+              <Search 
+                size={20} 
+                className={`cursor-pointer min-w-[20px] ${searchQuery ? 'text-white' : 'text-zinc-500'}`} 
+                onClick={() => setIsSearchFocused(true)}
+              />
+            )}
             {(isSearchFocused || searchQuery) && (
               <input
                 autoFocus
@@ -96,6 +102,7 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, searchQuery, onSearchChange
                 onChange={(e) => onSearchChange(e.target.value)}
                 onFocus={handleSearchFocus}
                 onBlur={() => !searchQuery && setIsSearchFocused(false)}
+                onKeyDown={(e) => { if (e.key === 'Enter') onSearchSubmit(); }}
                 placeholder="Titles, people, genres"
                 className="bg-transparent border-none outline-none text-sm text-white ml-2 w-full placeholder:text-zinc-600"
               />
